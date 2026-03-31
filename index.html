@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Athlete Training Planner</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Barlow:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- TOP NAV -->
+  <header class="top-nav">
+    <div class="nav-logo">
+      <i class="fas fa-dumbbell"></i>
+      <span>ATHLETE PLANNER</span>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-icon" id="btn-settings" title="Program Settings"><i class="fas fa-sliders-h"></i></button>
+      <button class="btn-icon" id="btn-save" title="Save Program"><i class="fas fa-save"></i></button>
+      <button class="btn-icon" id="btn-print" title="Print / Export PDF"><i class="fas fa-print"></i></button>
+      <button class="btn-icon" id="btn-reset" title="Reset / New Athlete"><i class="fas fa-user-plus"></i></button>
+      <button class="btn-primary" id="btn-populate" title="Auto-fill weeks 2-4 from Week 1">
+        <i class="fas fa-magic"></i> Auto-Populate
+      </button>
+    </div>
+  </header>
+
+  <!-- ATHLETE HEADER CARD -->
+  <section class="athlete-header">
+    <div class="athlete-info">
+      <div class="field-group">
+        <label>ATHLETE NAME</label>
+        <input type="text" id="athlete-name" placeholder="Enter athlete name…" class="athlete-input big-input">
+      </div>
+      <div class="field-group">
+        <label>BODYWEIGHT</label>
+        <div class="unit-input-wrap">
+          <input type="number" id="athlete-bw" placeholder="0" class="athlete-input">
+          <select id="bw-unit" class="unit-select">
+            <option value="kg">kg</option>
+            <option value="lbs">lbs</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>PROGRAM MONTH</label>
+        <input type="month" id="program-month" class="athlete-input">
+      </div>
+      <div class="field-group">
+        <label>COACH NOTES</label>
+        <input type="text" id="coach-notes" placeholder="e.g. Focus: strength cycle…" class="athlete-input">
+      </div>
+    </div>
+    <div class="cycle-settings">
+      <div class="cycle-badge">
+        <span class="cycle-label">TRAINING CYCLE</span>
+        <span class="cycle-weeks">4-WEEK BLOCK</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- WEEK TABS -->
+  <div class="week-tabs-wrap">
+    <div class="week-tabs" id="week-tabs">
+      <button class="week-tab active" data-week="0">WEEK 1</button>
+      <button class="week-tab" data-week="1">WEEK 2</button>
+      <button class="week-tab" data-week="2">WEEK 3</button>
+      <button class="week-tab" data-week="3">WEEK 4</button>
+    </div>
+    <div class="week-intensity-bar">
+      <div class="week-intensity-label">WEEK INTENSITY</div>
+      <div class="intensity-dots" id="intensity-dots">
+        <span class="idot active" data-week="0">W1<br>60%</span>
+        <span class="idot" data-week="1">W2<br>70%</span>
+        <span class="idot" data-week="2">W3<br>80%</span>
+        <span class="idot" data-week="3">W4<br>90%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT: Week View -->
+  <main class="main-content" id="main-content">
+    <!-- Weeks rendered by JS -->
+  </main>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2><i class="fas fa-sliders-h"></i> Program Settings</h2>
+        <button class="modal-close" id="close-settings"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <h3 class="modal-section-title">Weekly Intensity Targets</h3>
+        <p class="modal-hint">Set the base % and RPE for each week. These will be applied to all main lifts and used as reference for accessories.</p>
+        <div class="settings-grid" id="settings-grid">
+          <!-- populated by JS -->
+        </div>
+
+        <h3 class="modal-section-title" style="margin-top:24px;">Accessory Weight Auto-Increment</h3>
+        <p class="modal-hint">After Week 1, accessory weights will increase by this amount each week.</p>
+        <div class="settings-row">
+          <div class="field-group">
+            <label>INCREMENT (lbs)</label>
+            <input type="number" id="inc-lbs" value="15" min="0" max="50" class="setting-input">
+          </div>
+          <div class="field-group">
+            <label>INCREMENT (kg)</label>
+            <input type="number" id="inc-kg" value="7.5" min="0" max="25" step="0.5" class="setting-input">
+          </div>
+          <div class="field-group">
+            <label>WEIGHT UNIT</label>
+            <select id="weight-unit" class="setting-input">
+              <option value="lbs">lbs</option>
+              <option value="kg">kg</option>
+            </select>
+          </div>
+        </div>
+
+        <h3 class="modal-section-title" style="margin-top:24px;">Accessory RPE Progression</h3>
+        <p class="modal-hint">RPE for accessories will automatically progress from week to week using these bands.</p>
+        <div class="settings-grid" id="rpe-settings-grid">
+          <!-- populated by JS -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="close-settings-btn">Cancel</button>
+        <button class="btn-primary" id="save-settings-btn"><i class="fas fa-check"></i> Apply Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD/EDIT EXERCISE MODAL -->
+  <div class="modal-overlay" id="exercise-modal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="exercise-modal-title"><i class="fas fa-plus-circle"></i> Add Exercise</h2>
+        <button class="modal-close" id="close-exercise"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-row">
+          <div class="field-group" style="flex:2">
+            <label>EXERCISE NAME</label>
+            <input type="text" id="ex-name" placeholder="e.g. Back Squat" class="setting-input">
+          </div>
+          <div class="field-group">
+            <label>TYPE</label>
+            <select id="ex-type" class="setting-input">
+              <option value="main">Main Lift</option>
+              <option value="accessory">Accessory</option>
+              <option value="metcon">Metcon / Conditioning</option>
+            </select>
+          </div>
+        </div>
+        <div class="settings-row" id="main-lift-row">
+          <div class="field-group">
+            <label>SETS</label>
+            <input type="number" id="ex-sets" value="5" min="1" max="20" class="setting-input">
+          </div>
+          <div class="field-group">
+            <label>REPS</label>
+            <input type="text" id="ex-reps" value="5" placeholder="5 or 5-8" class="setting-input">
+          </div>
+          <div class="field-group">
+            <label>START %</label>
+            <input type="number" id="ex-pct" value="70" min="0" max="200" step="0.5" class="setting-input">
+          </div>
+          <div class="field-group">
+            <label>START RPE</label>
+            <input type="number" id="ex-rpe" value="7" min="1" max="10" step="0.5" class="setting-input">
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="field-group" style="flex:1">
+            <label>IS THIS A MAIN LIFT? (Top set tracked)</label>
+            <label class="toggle-label">
+              <input type="checkbox" id="ex-is-main" checked>
+              <span class="toggle-track"></span>
+              <span class="toggle-text">Yes — track top set weekly</span>
+            </label>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div class="field-group" style="flex:1">
+            <label>NOTES / COACHING CUE</label>
+            <input type="text" id="ex-notes" placeholder="Optional coaching note…" class="setting-input">
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="close-exercise-btn">Cancel</button>
+        <button class="btn-primary" id="save-exercise-btn"><i class="fas fa-check"></i> Save Exercise</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
